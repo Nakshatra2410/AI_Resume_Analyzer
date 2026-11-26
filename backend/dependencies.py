@@ -1,3 +1,4 @@
+
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
@@ -9,9 +10,10 @@ from security import SECRET_KEY, ALGORITHM
 
 bearer_scheme = HTTPBearer()
 
+
 def get_current_user(
-        credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
-        db: Session = Depends(get_db)
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    db: Session = Depends(get_db)
 ):
     token = credentials.credentials
 
@@ -24,7 +26,10 @@ def get_current_user(
 
         user_id = int(payload["sub"])
 
-    except (jwt.InvalidTokenError, KeyError, ValueError):
+        if user_id <= 0:
+            raise ValueError("Invalid user ID")
+
+    except (jwt.InvalidTokenError, KeyError, ValueError, TypeError):
         raise HTTPException(
             status_code=401,
             detail="Invalid or expired access token",

@@ -13,3 +13,5 @@ node_modules/
 Thumbs.db
 *.log
 uploads/
+.pytest_cache/
+.coverage

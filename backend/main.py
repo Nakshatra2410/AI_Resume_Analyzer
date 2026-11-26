@@ -10,7 +10,7 @@ from analyzer import calculate_ats_score, generate_suggestions
 from ai_service import generate_ai_suggestions
 
 import uuid
-import fitz
+import pymupdf
 
 from pathlib import Path
 from sqlalchemy.exc import SQLAlchemyError
@@ -83,7 +83,7 @@ def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
             "email": new_user.email
         }
 
-    except Exception:
+    except SQLAlchemyError:
         db.rollback()
         raise HTTPException(
             status_code=500,
@@ -138,8 +138,8 @@ async def upload_resume(
             detail="Only PDF files are allowed"
         )
 
-    # 2. Read uploaded file
-    file_content = await file.read()
+    # 2. Read uploaded file with a size limit
+    file_content = await file.read(MAX_FILE_SIZE + 1)
 
     if not file_content:
         raise HTTPException(
@@ -156,7 +156,7 @@ async def upload_resume(
 
     # 4. Validate PDF content and extract text
     try:
-        with fitz.open(stream=file_content, filetype="pdf") as pdf:
+        with pymupdf.open(stream=file_content, filetype="pdf") as pdf:
             if pdf.is_encrypted:
                 raise HTTPException(
                     status_code=400,
@@ -186,8 +186,54 @@ async def upload_resume(
     file_path = UPLOAD_DIR / unique_filename
 
     # 6. Save PDF Locally
+    
+    # 6. Save PDF locally and store its database record
+    file_saved = False
+
     try:
         file_path.write_bytes(file_content)
+        file_saved = True
+
+        new_resume = Resume(
+            user_id=current_user.id,
+            filename=Path(file.filename or "resume.pdf").name,
+            file_path=str(file_path),
+            extracted_text=extracted_text
+        )
+
+        db.add(new_resume)
+        db.commit()
+        db.refresh(new_resume)
+
+        return {
+            "message": "Resume uploaded successfully",
+            "resume_id": new_resume.id,
+            "filename": new_resume.filename,
+            "extracted_text": extracted_text
+        }
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        if file_saved and file_path.exists():
+            file_path.unlink()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Could not save resume details"
+        )
+
+    except Exception:
+        db.rollback()
+
+        if file_saved and file_path.exists():
+            file_path.unlink()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Could not save uploaded resume"
+        )
+
 
         #7. Save resume details in PostgreSQL
         new_resume = Resume(

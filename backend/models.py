@@ -10,6 +10,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import JSONB
 
+from datetime import datetime
 class Base(DeclarativeBase):
     pass
 
@@ -22,8 +23,9 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
-    created_at = mapped_column(
-        TIMESTAMP, server_default=text("CURRENT_TIMESTAMP")
+    created_at: Mapped[datetime] = mapped_column(
+        TIMESTAMP, 
+        server_default=text("CURRENT_TIMESTAMP")
     )
 
 class Resume(Base):
@@ -40,8 +42,9 @@ class Resume(Base):
     filename: Mapped[str] = mapped_column(String(255), nullable=False)
     file_path: Mapped[str] = mapped_column(Text, nullable=False)
     extracted_text: Mapped[str | None] = mapped_column(Text, nullable=True)
-    uploaded_at = mapped_column(
-        TIMESTAMP, server_default=text("CURRENT_TIMESTAMP")
+    uploaded_at: Mapped[datetime] = mapped_column(
+        TIMESTAMP, 
+        server_default=text("CURRENT_TIMESTAMP")
     )
 
 class Analysis(Base):
@@ -57,20 +60,28 @@ class Analysis(Base):
     )
     job_description: Mapped[str] = mapped_column(Text, nullable=False)
     ats_score: Mapped[float | None] = mapped_column(Numeric(5, 2))
-    matched_skills = mapped_column(
-        JSONB, server_default=text("'[]'::jsonb")
+    matched_skills: Mapped[list] = mapped_column(
+        JSONB,
+        server_default=text("'[]'::jsonb")
     )
-    missing_skills = mapped_column(
-        JSONB, server_default=text("'[]'::jsonb")   
+
+    missing_skills: Mapped[list] = mapped_column(
+        JSONB,
+        server_default=text("'[]'::jsonb")
     )
-    suggestions = mapped_column(
-        JSONB, server_default=text("'[]'::jsonb")   
+
+    suggestions: Mapped[list] = mapped_column(
+        JSONB,
+        server_default=text("'[]'::jsonb")
     )
-    score_breakdown = mapped_column(
+
+    score_breakdown: Mapped[dict] = mapped_column(
         JSONB,
         nullable=False,
         server_default=text("'{}'::jsonb")
     )
-    created_at = mapped_column(
-        TIMESTAMP, server_default=text("CURRENT_TIMESTAMP") 
+    
+    created_at: Mapped[datetime] = mapped_column(
+        TIMESTAMP, 
+        server_default=text("CURRENT_TIMESTAMP") 
     )
