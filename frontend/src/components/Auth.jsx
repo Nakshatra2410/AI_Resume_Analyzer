@@ -1,5 +1,5 @@
 import { use, useState } from "react";
-import { loginUser, getCurrentUser } from "../services/api";
+import { loginUser, getCurrentUser, registerUser } from "../services/api";
 
 function Auth({ onLogin }) {
     const [isLogin, setIsLogin] = useState(true)
@@ -8,14 +8,29 @@ function Auth({ onLogin }) {
     const [password, setPassword] = useState('')
     const [showPassword, setShowPassword] = useState(false)
     const [loading, setLoading] = useState(false)
+    const [success, setSuccess] = useState('')
     const [error, setError] = useState('')
 
     async function handleSubmit(event) {
         event.preventDefault()
         setError('')
+        setSuccess('')
         setLoading(true)
 
         try {
+            //Registration
+            if(!isLogin) {
+                const result = await registerUser(name, email, password)
+
+                setSuccess(result.message || 'Account created successfully! Please log in.')
+
+                setIsLogin(true)
+                setName('')
+                setPassword('')
+
+                return
+            }
+
             //Login
             const result = await loginUser(email, password)
 
@@ -73,6 +88,12 @@ function Auth({ onLogin }) {
                     {error && (
                         <p className="auth-error" role="alert">
                             {error}
+                        </p>
+                    )}
+
+                    {success && (
+                        <p className="auth-success" role="status">
+                            {success}
                         </p>
                     )}
 
