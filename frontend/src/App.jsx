@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import './App.css'
 import Auth from "./components/Auth";
 import { getCurrentUser } from "./services/api";
+import ResumeUpload from "./components/ResumeUpload";
 
 function App() {
     const [user, setUser] = useState(null)
@@ -60,6 +61,8 @@ function App() {
         return <Auth onLogin={handleLogin} />
     }
 
+    const token = sessionStorage.getItem('access_token')
+
     //Show authenticated page
     return (
         <div className="app-container">
@@ -76,15 +79,19 @@ function App() {
                 </button>
             </nav>
 
-            <main className="hero-section">
-                <div className="hero-badge">✦ You're logged in</div>
-                <h1>
-                    Welcome, <span>{user.name}!</span>
-                </h1>
-                <p className="hero-description">
-                    Your career journey starts here.
-                    Let's make your resume stand out.
-                </p>
+            <main>
+                <section className="hero-section">
+                    <div className="hero-badge">✦ You're logged in</div>
+                    <h1>
+                        Welcome, <span>{user.name}!</span>
+                    </h1>
+                    <p className="hero-description">
+                        Your career journey starts here.
+                        Let's make your resume stand out.
+                    </p>
+                </section>
+
+                <ResumeUpload token={token} />
             </main>
         </div>
     )

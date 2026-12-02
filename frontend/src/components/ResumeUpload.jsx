@@ -1,8 +1,12 @@
 import { useRef, useState } from "react";
+import { uploadResume } from "../services/api";
 
-function ResumeUpload() {
+function ResumeUpload({ token }) {
     const [selectedFile, setSelectedFile] = useState(null)
     const [error, setError] = useState('')
+    const [success, setSuccess] = useState('')
+    const [uploading, setUploading] = useState(false)
+
     const fileInputRef = useRef(null)
 
     function handileFileChange(event) {
@@ -11,9 +15,16 @@ function ResumeUpload() {
         if(!file) return
 
         setError('')
+        setSuccess('')
 
-        if(file.type !== 'application/pdf') {
+        if(file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
             setError('Please select a PDF file.')
+            event.target.value = ''
+            return
+        }
+
+        if(file.size===0) {
+            setError('The selected file is empty.')
             event.target.value = ''
             return
         }
@@ -30,9 +41,33 @@ function ResumeUpload() {
     function removeFile() {
         setSelectedFile(null)
         setError('')
+        setSuccess('')
 
         if(fileInputRef.current) {
             fileInputRef.current.value = ''
+        }
+    }
+
+    async function handleUpload() {
+        if(!selectedFile || uploading) return
+
+        setUploading(true)
+        setError('')
+        setSuccess('')
+
+        try {
+            const result = await uploadResume(selectedFile, token)
+
+            setSuccess(
+                result.message || 'Resume uploaded successfully!'
+            )
+
+            setSelectedFile(null)
+            fileInputRef.current.value = ''
+        } catch(err) {
+            setError(err.message || 'Resume uplad failed.')
+        } finally {
+            setUploading(false)
         }
     }
 
@@ -62,7 +97,7 @@ function ResumeUpload() {
 
                 <input ref={fileInputRef} type="file" accept=".pdf,apllication/pdf" onChange={handileFileChange} hidden id="resume-file" />
 
-                <button className="btn-primary" onClick={() => fileInputRef.current.click()}>Choose PDF</button>
+                <button className="btn-primary" onClick={() => fileInputRef.current.click()} disabled={uploading}>Choose PDF</button>
 
                 <p className="upload-note">
                     PDF only · Maximum size: 5 MB
@@ -71,6 +106,12 @@ function ResumeUpload() {
                 {error && (
                     <p className="upload-error" role="alert">
                         {error}
+                    </p>
+                )}
+
+                {success && (
+                    <p className="auth-success" role="status">
+                        {success}
                     </p>
                 )}
 
@@ -83,8 +124,16 @@ function ResumeUpload() {
                             </p>
                         </div>
 
-                        <button className="remove-button" onClick={removeFile} aria-label="Remove selected file">✕</button>
+                        <button className="remove-button" type="button" onClick={removeFile} disabled={uploading}>
+                            ✕
+                        </button>
                     </div>
+                )}
+
+                {selectedFile && (
+                    <button className="btn-primary upload-submit" type="button" onClick={handleUpload} disabled={uploading}>
+                        {uploading ? 'Uploading...' : 'Upload Resume →'}
+                    </button>
                 )}
             </div>
         </section>
