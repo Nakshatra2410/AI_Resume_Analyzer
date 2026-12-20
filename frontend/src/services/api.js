@@ -97,3 +97,24 @@ export async function uploadResume(file, token) {
     
     return data
 }
+
+// Get all resumes uploaded by the current user
+export async function getMyResumes(token) {
+    const response = await fetch(
+        `${API_BASE_URL}/api/v1/resumes`,
+        {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    )
+
+    const data = await response.json()
+
+    if(!response.ok) {
+        throw new Error(data.detail || 'Unable to fetch resumes')
+    }
+
+    return data
+}
