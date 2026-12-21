@@ -3,10 +3,15 @@ import './App.css'
 import Auth from "./components/Auth";
 import { getCurrentUser } from "./services/api";
 import ResumeUpload from "./components/ResumeUpload";
+import ResumeHistory from "./components/ResumeHistory";
+import AnalysisForm from "./components/AnalysisForm";
+import AnalysisResult from "./components/AnalysisResult";
 
 function App() {
     const [user, setUser] = useState(null)
     const [checkingSession, setCheckingSession] = useState(true)
+    const [refreshTrigger, setRefreshTrigger] = useState(0)
+    const [analysisResult, setAnalysisResult] = useState(null)
 
     //Restore existing login session
     useEffect(() => {
@@ -42,6 +47,10 @@ function App() {
     function handleLogout() {
         sessionStorage.removeItem('access_token')
         setUser(null)
+    }
+
+    function handleUploadSuccess() {
+        setRefreshTrigger((previous) => previous + 1)
     }
 
     //Show loading screen while checking session
@@ -91,7 +100,10 @@ function App() {
                     </p>
                 </section>
 
-                <ResumeUpload token={token} />
+                <ResumeUpload token={token} onUploadSuccess={handleUploadSuccess} />
+                <ResumeHistory token={token} refreshTrigger={refreshTrigger} />
+                <AnalysisForm token={token} onAnalysisComplete={setAnalysisResult} />
+                <AnalysisResult result={analysisResult} />
             </main>
         </div>
     )

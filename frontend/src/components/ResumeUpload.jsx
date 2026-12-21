@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { uploadResume } from "../services/api";
 
-function ResumeUpload({ token }) {
+function ResumeUpload({ token, onUploadSuccess }) {
     const [selectedFile, setSelectedFile] = useState(null)
     const [error, setError] = useState('')
     const [success, setSuccess] = useState('')
@@ -57,6 +57,7 @@ function ResumeUpload({ token }) {
 
         try {
             const result = await uploadResume(selectedFile, token)
+            onUploadSuccess?.()
 
             setSuccess(
                 result.message || 'Resume uploaded successfully!'

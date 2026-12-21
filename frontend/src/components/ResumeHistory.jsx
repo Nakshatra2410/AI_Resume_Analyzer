@@ -7,7 +7,7 @@ function ResumeHistory({ token, refreshTrigger }) {
     const [error, setError] = useState('')
 
     useEffect(() => {
-        async functon fetchResumes() {
+        async function fetchResumes() {
             setLoading(true)
             setError('')
 
@@ -40,7 +40,7 @@ function ResumeHistory({ token, refreshTrigger }) {
                 <div>
                     <h2>Your Resume History</h2>
                     <p className="text-muted">
-                        Keep track of your uplaoded resumes.
+                        Keep track of your uploaded resumes.
                     </p>
                 </div>
 
@@ -49,7 +49,7 @@ function ResumeHistory({ token, refreshTrigger }) {
                 </span>
             </div>
 
-            {loading ? (
+            {loading && (
                 <p className="text-muted">Loading your resumes...</p>
             )}
 
