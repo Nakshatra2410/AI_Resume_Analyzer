@@ -14,7 +14,7 @@ function AnalysisResult({ result }) {
                 </p>
             </div>
 
-            <div className="skills-section">
+            <div className="skills-section matched-skills">
                 <h3>Matched Skills</h3>
 
                 {result.matched_skills.length > 0 ? (
@@ -28,7 +28,7 @@ function AnalysisResult({ result }) {
                 )}
             </div>
 
-            <div className="skills-section">
+            <div className="skills-section missing-skills">
                 <h3>Missing Skills</h3>
 
                 {result.missing_skills.length > 0 ? (
@@ -48,6 +48,8 @@ function AnalysisResult({ result }) {
                     <p key={index}>{suggestion}</p>
                 ))}
             </div>
+
+            
         </section>
     );
 }
