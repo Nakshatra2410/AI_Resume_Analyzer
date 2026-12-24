@@ -49,7 +49,21 @@ function AnalysisResult({ result }) {
                 ))}
             </div>
 
-            
+            <div className="breakdown-section">
+                <h3>Score Breakdown</h3>
+
+                {result.score_breakdown && 
+                    Object.entries(result.score_breakdown).map(([key, value]) => (
+                        <div className="breakdown-row" key={key}>
+                            <span>
+                                {key.replace(/_score$/, "")
+                                    .replace(/_/g, " ")
+                                    .replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                            </span>
+                            <strong>{Number(value).toFixed(2)}</strong>
+                        </div>
+                    ))}
+            </div>
         </section>
     );
 }

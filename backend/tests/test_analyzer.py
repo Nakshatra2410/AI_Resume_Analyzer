@@ -1,4 +1,10 @@
-from analyzer import normalize_keyword, extract_skills, calculate_ats_score, generate_suggestions
+from analyzer import ( 
+    normalize_keyword, 
+    extract_skills, 
+    calculate_ats_score, 
+    generate_suggestions, 
+    calculate_project_score
+)
 
 def test_normalize_applications():
     assert normalize_keyword("applications") == "application"
@@ -158,3 +164,55 @@ def test_suggestions_for_all_scores():
     suggestions = generate_suggestions(ats_result)
 
     assert len(suggestions) == 5
+
+# Project scoring tests
+
+def test_project_score_without_colon_heading():
+    score = calculate_project_score(
+        """
+        Projects
+        Developed an application using Java, Python and React.
+        """,
+        ["Java", "Python", "React"]
+    )
+
+    assert score == 15.0
+
+
+def test_project_score_academic_projects_heading():
+    score = calculate_project_score(
+        """
+        Academic Projects
+        Built a web application using Java and React.
+        """,
+        ["Java", "React", "Python"]
+    )
+
+    assert score == 12.0
+
+
+def test_project_score_with_no_matching_skills():
+    score = calculate_project_score(
+        """
+        Projects:
+        Developed a website using HTML and CSS.
+        """,
+        ["Java", "Python", "React"]
+    )
+
+    assert score == 0.0
+
+
+def test_project_score_without_project_section():
+    score = calculate_project_score(
+        """
+        Education:
+        B.Tech Computer Science
+
+        Skills:
+        Java, Python, React
+        """,
+        ["Java", "Python", "React"]
+    )
+
+    assert score == 0.0

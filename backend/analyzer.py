@@ -172,35 +172,40 @@ def calculate_project_score(
     text = resume_text.casefold()
 
     project_headers = [
-        "projects:",
-        "academic projects:",
-        "personal projects:",
-        "key projects:",
-        "project experience:"
+        "projects",
+        "academic projects",
+        "personal projects",
+        "key projects",
+        "project experience",
+        "projects undertaken",
+        "relevant projects"
     ]
 
     other_section_headers = [
-        "education:",
-        "experience:",
-        "work experience:",
-        "professional experience:",
-        "skills:",
-        "technical skills:",
-        "certifications:",
-        "achievements:",
-        "summary:",
-        "objective:"
+        "education",
+        "experience",
+        "work experience",
+        "professional experience",
+        "skills",
+        "technical skills",
+        "certifications",
+        "achievements",
+        "summary",
+        "objective",
+        "internships"
     ]
 
     project_start = -1
 
     for header in project_headers:
-        position = text.find(header)
+        pattern = r"(?m)^\s*" + re.escape(header) + r"\s*:?\s*$"
 
-        if position != -1 and (
-            project_start == -1 or position < project_start
+        match = re.search(pattern, text)
+
+        if match and (
+            project_start == -1 or match.end() < project_start
         ):
-            project_start = position + len(header)
+            project_start = match.end()
 
     if project_start == -1:
         return 0.0
@@ -210,14 +215,16 @@ def calculate_project_score(
     section_end = len(project_text)
 
     for header in other_section_headers:
-        position = project_text.find(header)
+        pattern = r"(?m)^\s*" + re.escape(header) + r"\s*:?\s*$"
 
-        if position != -1 and position < section_end:
-            section_end = position
+        match = re.search(pattern, project_text)
 
-    project_text = project_text[:section_end]
+        if match and match.start() < section_end:
+            section_end = match.start()
 
-    if not project_text.strip():
+    project_text = project_text[:section_end].strip()
+
+    if not project_text:
         return 0.0
 
     project_skills = set(extract_skills(project_text))
@@ -227,13 +234,16 @@ def calculate_project_score(
         project_skills & required_skills_set
     )
 
-    if len(matched_project_skills) >= 2:
+    if len(matched_project_skills) >= 3:
         return 15.0
 
-    elif len(matched_project_skills) == 1:
-        return 10.0
+    elif len(matched_project_skills) == 2:
+        return 12.0
 
-    return 5.0
+    elif len(matched_project_skills) == 1:
+        return 8.0
+
+    return 0.0
 
 def calculate_education_score(resume_text: str) -> float:
     if not resume_text:
