@@ -95,6 +95,7 @@ def compare_skills(resume_text: str, job_description: str) -> dict:
     }
 
 
+
 def calculate_experience_score(resume_text: str) -> float:
     if not resume_text:
         return 0.0
@@ -106,8 +107,64 @@ def calculate_experience_score(resume_text: str) -> float:
         "professional experience",
         "employment history",
         "internship experience",
-        "experience:"
+        "experience"
     ]
+
+    other_headers = [
+        "education",
+        "academic projects",
+        "personal projects",
+        "projects",
+        "technical skills",
+        "skills",
+        "certifications",
+        "achievements",
+        "summary",
+        "objective",
+        "interests"
+    ]
+
+    lines = text.splitlines()
+    experience_start = -1
+    is_internship_section = False
+
+    for index, line in enumerate(lines):
+        heading = line.strip().rstrip(":")
+
+        if heading in experience_headers:
+            experience_start = index + 1
+            is_internship_section = heading == "internship experience"
+            break
+
+    if experience_start == -1:
+        return 0.0
+
+    experience_lines = []
+
+    for line in lines[experience_start:]:
+        heading = line.strip().rstrip(":")
+
+        if heading in other_headers:
+            break
+
+        experience_lines.append(line)
+
+    experience_text = "\n".join(experience_lines)
+
+    if not experience_text.strip():
+        return 0.0
+
+    opportunity_phrases = [
+        "looking for an internship",
+        "seeking an internship",
+        "looking for work experience",
+        "seeking work experience",
+        "interested in internship opportunities",
+        "seeking job opportunities"
+    ]
+
+    if any(phrase in experience_text for phrase in opportunity_phrases):
+        return 0.0
 
     experience_indicators = [
         "internship",
@@ -120,46 +177,36 @@ def calculate_experience_score(resume_text: str) -> float:
         "engineer"
     ]
 
+    has_experience = any(
+        indicator in experience_text
+        for indicator in experience_indicators
+    )
+
+    if not has_experience:
+        return 0.0
+
     duration_patterns = [
         r"\b\d+\s+years?\b",
         r"\b\d+\s+months?\b",
-        r"\bjan(?:uary)?\s*[-–to]+\s*\w+\b",
+        r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{4}\s*[-–to]+\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{4}\b",
         r"\b20\d{2}\s*[-–to]+\s*20\d{2}\b"
     ]
 
-    has_experience_header = any(
-        header in text for header in experience_headers
-    )
-
-    opportunity_phrases = [
-        "looking for an internship",
-        "seeking an internship",
-        "looking for work experience",
-        "seeking work experience",
-        "interested in internship opportunities",
-        "seeking job opportunities"
-    ]
-
-    if any(phrase in text for phrase in opportunity_phrases):
-        return 0.0
-
-    has_experience_indicator = any(
-        indicator in text for indicator in experience_indicators
-    )
-
     has_duration = any(
-        re.search(pattern, text)
+        re.search(pattern, experience_text)
         for pattern in duration_patterns
     )
 
-    if has_experience_header and has_experience_indicator and has_duration:
-        return 20.0
+    is_internship = (
+        is_internship_section
+        or "internship" in experience_text
+        or "intern" in experience_text
+    )
 
-    if has_experience_header and has_experience_indicator:
-        return 10.0
+    if is_internship:
+        return 15.0 if has_duration else 10.0
 
-    return 0.0
-
+    return 20.0 if has_duration else 10.0
 
 def calculate_project_score(
         resume_text: str,
@@ -245,41 +292,75 @@ def calculate_project_score(
 
     return 0.0
 
-def calculate_education_score(resume_text: str) -> float:
+
+def calculate_education_score(
+    resume_text: str,
+    job_description: str = ""
+) -> float:
     if not resume_text:
         return 0.0
 
     text = resume_text.casefold()
 
-    # Recognized degree qualifications
+    education_headers = [
+        "education",
+        "educational qualifications",
+        "academic qualifications",
+        "academic background"
+    ]
+
+    other_headers = [
+        "experience",
+        "work experience",
+        "professional experience",
+        "internship experience",
+        "projects",
+        "academic projects",
+        "personal projects",
+        "technical skills",
+        "skills",
+        "certifications",
+        "achievements",
+        "summary",
+        "objective"
+    ]
+
+    lines = text.splitlines()
+    education_start = -1
+
+    for index, line in enumerate(lines):
+        if line.strip().rstrip(":") in education_headers:
+            education_start = index + 1
+            break
+
+    if education_start == -1:
+        return 0.0
+
+    education_lines = []
+
+    for line in lines[education_start:]:
+        if line.strip().rstrip(":") in other_headers:
+            break
+
+        education_lines.append(line)
+
+    education_text = "\n".join(education_lines)
+
+    if not education_text.strip():
+        return 0.0
+
     masters_degrees = [
         "master of science",
         "master of technology",
         "master of engineering",
         "master of computer applications",
-        "m.tech",
-        "mtech",
-        "m.sc",
-        "msc",
-        "mca",
-        "mba"
+        "m.tech", "mtech", "m.sc", "msc", "mca", "mba"
     ]
 
     bachelors_degrees = [
         "bachelor of",
-        "bachelor of technology",
-        "bachelor of engineering",
-        "bachelor of science",
-        "bachelor of computer applications",
-        "b.tech",
-        "btech",
-        "b.e.",
-        "b.sc",
-        "bsc",
-        "bca",
-        "b.com",
-        "bcom",
-        "bachelor's degree"
+        "b.tech", "btech", "b.e.", "b.sc", "bsc",
+        "bca", "b.com", "bcom", "bachelor's degree"
     ]
 
     diplomas = [
@@ -295,19 +376,22 @@ def calculate_education_score(resume_text: str) -> float:
         "information systems"
     ]
 
-    # Check master's degree
-    if any(degree in text for degree in masters_degrees):
-           return 10.0
+    has_relevant_field = any(
+        field in education_text for field in relevant_fields
+    )
 
-    # Check bachelor's degree
-    if any(degree in text for degree in bachelors_degrees):
-        if any(field in text for field in relevant_fields):
-            return 10.0
+    has_relevant_job_field = any(
+        field in job_description.casefold()
+        for field in relevant_fields
+    )
 
-        return 7.0
+    if any(degree in education_text for degree in masters_degrees):
+        return 10.0 if has_relevant_field or not has_relevant_job_field else 8.0
 
-    # Check for diploma or associate qualification
-    if any(diploma in text for diploma in diplomas):
+    if any(degree in education_text for degree in bachelors_degrees):
+        return 10.0 if has_relevant_field or not has_relevant_job_field else 7.0
+
+    if any(diploma in education_text for diploma in diplomas):
         return 5.0
 
     return 0.0
@@ -333,8 +417,8 @@ def normalize_keyword(word: str) -> str:
 
 
 def calculate_keyword_score(
-        resume_text: str,
-        job_description: str
+    resume_text: str,
+    job_description: str
 ) -> float:
 
     if not resume_text or not job_description:
@@ -346,12 +430,57 @@ def calculate_keyword_score(
         "has", "from", "into", "who", "what", "their",
         "they", "can", "should", "must", "ability",
         "work", "working", "looking", "experience",
-        "years", "year", "using", "use", "good"
+        "years", "year", "using", "use", "good",
+        "a", "an", "to", "of", "in", "on", "is",
+        "as", "by", "or", "at", "be", "we", "it"
     }
 
-    # Remove recognized technical skills to avoid double-counting.
+    technical_phrases = [
+        "machine learning",
+        "deep learning",
+        "artificial intelligence",
+        "data structures",
+        "object oriented programming",
+        "rest api",
+        "rest apis",
+        "version control",
+        "cloud computing",
+        "web development",
+        "database management",
+        "software development",
+        "problem solving"
+    ]
+
+    def extract_keywords(text: str) -> set[str]:
+        text = text.casefold()
+        keywords = set()
+
+        for phrase in technical_phrases:
+            pattern = (
+                r"(?<![a-z0-9])"
+                + re.escape(phrase)
+                + r"(?![a-z0-9])"
+            )
+
+            if re.search(pattern, text):
+                keywords.add(normalize_keyword(phrase))
+
+                text = re.sub(pattern, " ", text)
+
+        words = re.findall(r"\b[a-zA-Z]{2,}\b", text)
+
+        for word in words:
+            normalized = normalize_keyword(word)
+
+            if word not in stop_words and len(normalized) >= 2:
+                keywords.add(normalized)
+
+        return keywords
+
     cleaned_description = job_description.casefold()
 
+    # Remove recognized technical skills to avoid
+    # double-counting them in the keyword score.
     for skill, aliases in SKILL_ALIASES.items():
         for alias in [skill] + aliases:
             pattern = (
@@ -364,28 +493,8 @@ def calculate_keyword_score(
                 pattern, " ", cleaned_description
             )
 
-    # Extract and normalize job-description keywords.
-    job_words = re.findall(
-        r"\b[a-zA-Z]{3,}\b",
-        cleaned_description
-    )
-
-    job_keywords = {
-        normalize_keyword(word)
-        for word in job_words
-        if word not in stop_words
-    }
-
-    # Extract and normalize resume keywords.
-    resume_words = re.findall(
-        r"\b[a-zA-Z]{3,}\b",
-        resume_text.casefold()
-    )
-
-    resume_keywords = {
-        normalize_keyword(word)
-        for word in resume_words
-    }
+    job_keywords = extract_keywords(cleaned_description)
+    resume_keywords = extract_keywords(resume_text)
 
     if not job_keywords:
         return 0.0
@@ -443,7 +552,8 @@ def calculate_ats_score(
 
     # 4. Education score (max 10)
     education_score = calculate_education_score(
-        resume_text
+        resume_text,
+        job_description
     )
 
     # 5. Keyword score (max 15)

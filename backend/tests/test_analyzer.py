@@ -3,7 +3,10 @@ from analyzer import (
     extract_skills, 
     calculate_ats_score, 
     generate_suggestions, 
-    calculate_project_score
+    calculate_project_score,
+    calculate_experience_score,
+    calculate_education_score,
+    calculate_keyword_score
 )
 
 def test_normalize_applications():
@@ -216,3 +219,169 @@ def test_project_score_without_project_section():
     )
 
     assert score == 0.0
+
+# Experience scoring tests
+
+def test_experience_score_with_professional_experience():
+    score = calculate_experience_score(
+        """
+        Work Experience
+        Software Engineer at ABC Technologies
+        January 2024 - December 2025
+        Developed backend applications.
+        """
+    )
+
+    assert score == 20.0
+
+
+def test_experience_score_with_internship():
+    score = calculate_experience_score(
+        """
+        Internship Experience
+        Software Developer Intern at XYZ Company
+        Developed REST APIs using Java.
+        """
+    )
+
+    assert score == 10.0
+
+
+def test_experience_score_without_duration():
+    score = calculate_experience_score(
+        """
+        Professional Experience
+        Worked as a Software Developer.
+        """
+    )
+
+    assert score == 10.0
+
+
+def test_experience_score_without_experience():
+    score = calculate_experience_score(
+        """
+        Education:
+        B.Tech Computer Science
+
+        Projects:
+        Developed a web application using Java.
+        """
+    )
+
+    assert score == 0.0
+
+
+def test_experience_score_for_internship_seeker():
+    score = calculate_experience_score(
+        """
+        Career Objective:
+        Seeking an internship opportunity
+        as a Java developer.
+        """
+    )
+
+    assert score == 0.0
+
+# Education scoring tests
+
+def test_education_score_with_relevant_masters_degree():
+    score = calculate_education_score(
+        """
+        Education:
+        M.Tech in Computer Science
+        """,
+        "Software Engineer with Computer Science background"
+    )
+
+    assert score == 10.0
+
+
+def test_education_score_with_relevant_bachelors_degree():
+    score = calculate_education_score(
+        """
+        Education:
+        B.Tech in Computer Science
+        """,
+        "Java Backend Developer"
+    )
+
+    assert score == 10.0
+
+
+def test_education_score_with_unrelated_bachelors_degree():
+    score = calculate_education_score(
+        """
+        Education:
+        Bachelor of Commerce
+        """,
+        "Computer Science Software Engineer"
+    )
+
+    assert score == 7.0
+
+
+def test_education_score_with_diploma():
+    score = calculate_education_score(
+        """
+        Education:
+        Diploma in Computer Engineering
+        """,
+        "Software Developer"
+    )
+
+    assert score == 5.0
+
+
+def test_education_score_without_education_section():
+    score = calculate_education_score(
+        """
+        Projects:
+        B.Tech Computer Science project using Java.
+        """,
+        "Java Developer"
+    )
+
+    assert score == 0.0
+
+# Keyword scoring tests
+
+def test_keyword_score_with_matching_keywords():
+    score = calculate_keyword_score(
+        "Developed applications using Python and Django.",
+        "Python developer with Django application development experience."
+    )
+
+    assert score > 0.0
+
+
+def test_keyword_score_with_no_matching_keywords():
+    score = calculate_keyword_score(
+        "Designed websites using HTML and CSS.",
+        "Database administration with cloud infrastructure."
+    )
+
+    assert score == 0.0
+
+
+def test_keyword_score_with_empty_resume():
+    assert calculate_keyword_score(
+        "",
+        "Java developer with Python experience"
+    ) == 0.0
+
+
+def test_keyword_score_with_empty_job_description():
+    assert calculate_keyword_score(
+        "Java developer with Python experience",
+        ""
+    ) == 0.0
+
+
+def test_keyword_score_never_exceeds_maximum():
+    score = calculate_keyword_score(
+        "Python Java Django development database testing cloud computing",
+        "Python Java Django development database testing cloud computing"
+    )
+
+    assert 0.0 <= score <= 15.0
