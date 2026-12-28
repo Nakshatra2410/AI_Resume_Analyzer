@@ -1,43 +1,408 @@
-import re
+import re, os
+from semantic_matcher import LocalSemanticMatcher
+
+def normalize_section_heading(line: str) -> str:
+    """
+    Remove decorative characters from section headings.
+    """
+    line = line.casefold()
+
+    line = re.sub(r"[^a-z0-9\s/&+-]", "", line)
+
+    return line.strip(" :.-")
+
+SEMANTIC_SIMILARITY_THRESHOLD = float(
+    os.getenv("SEMANTIC_SIMILARITY_THRESHOLD", "0.60")
+)
+
+SEMANTIC_SKILL_CONTEXT = {
+    # Backend Development
+    "REST API": (
+        "REST API development, designing HTTP endpoints "
+        "and building backend web services"
+    ),
+    "Node.js": (
+        "Server-side JavaScript development, building backend "
+        "applications and handling asynchronous requests"
+    ),
+    "Express.js": (
+        "Building web servers and backend APIs using "
+        "Express middleware and HTTP request routing"
+    ),
+    "FastAPI": (
+        "Building backend services with FastAPI, implementing "
+        "API endpoints, request handling and web application functionality"
+    ),
+    "Django": (
+        "Developing Python web applications using Django, "
+        "models, views, routing and ORM"
+    ),
+    "Flask": (
+        "Building lightweight Python web applications "
+        "and REST endpoints using Flask"
+    ),
+    "Spring Boot": (
+        "Developing Java backend applications using "
+        "Spring Boot, dependency injection and REST controllers"
+    ),
+    "GraphQL": (
+        "Designing GraphQL APIs with schemas, queries, "
+        "mutations and data resolvers"
+    ),
+    "Microservices": (
+        "Designing distributed applications using independent "
+        "services, service communication and API integration"
+    ),
+
+    # Frontend Development
+    "React": (
+        "Developing component-based web interfaces using "
+        "React, reusable components, props and state"
+    ),
+    "Angular": (
+        "Building frontend applications using Angular, "
+        "components, services and data binding"
+    ),
+    "Vue.js": (
+        "Developing reactive user interfaces using Vue "
+        "components, directives and state management"
+    ),
+    "HTML": (
+        "Structuring web pages using semantic HTML elements "
+        "and accessible document markup"
+    ),
+    "CSS": (
+        "Styling responsive web pages using CSS layouts, "
+        "flexbox, grid and media queries"
+    ),
+    "Tailwind CSS": (
+        "Building responsive interfaces using utility-first "
+        "CSS classes and Tailwind styling"
+    ),
+    "Bootstrap": (
+        "Creating responsive web interfaces using Bootstrap "
+        "components and grid layouts"
+    ),
+    "Next.js": (
+        "Developing React applications with server-side rendering, "
+        "routing and full-stack web capabilities"
+    ),
+
+    # Databases
+    "SQL": (
+        "Writing database queries using joins, filtering, "
+        "aggregation and relational data manipulation"
+    ),
+    "PostgreSQL": (
+        "Designing and querying relational databases using "
+        "PostgreSQL, including tables, joins and structured data"
+    ),
+    "MySQL": (
+        "Managing relational databases, designing tables "
+        "and querying structured data using MySQL"
+    ),
+    "MongoDB": (
+        "Working with document-oriented databases, "
+        "collections, BSON documents and aggregation pipelines"
+    ),
+    "Redis": (
+        "Implementing in-memory data storage, caching "
+        "and fast key-value data retrieval"
+    ),
+    "SQLite": (
+        "Managing lightweight relational databases "
+        "and executing SQL queries using SQLite"
+    ),
+
+    # DevOps and Cloud
+    "Git": (
+        "Managing source code versions using commits, branches, "
+        "merges and collaborative version control"
+    ),
+    "GitHub": (
+        "Hosting source code repositories and collaborating "
+        "through pull requests, issues and Git workflows"
+    ),
+    "Docker": (
+        "Building container images, writing Dockerfiles "
+        "and deploying containerized applications"
+    ),
+    "Kubernetes": (
+        "Orchestrating application containers using pods, "
+        "deployments, services and cluster management"
+    ),
+    "AWS": (
+        "Deploying and managing cloud applications using "
+        "Amazon Web Services infrastructure"
+    ),
+    "Azure": (
+        "Building and deploying cloud applications "
+        "using Microsoft Azure services"
+    ),
+    "Linux": (
+        "Managing Linux environments using shell commands, "
+        "file permissions, processes and system administration"
+    ),
+    "CI/CD": (
+        "Automating software build, testing and deployment "
+        "pipelines through continuous integration and delivery"
+    ),
+    "Jenkins": (
+        "Automating software builds, tests and deployments "
+        "using Jenkins pipelines"
+    ),
+    "Terraform": (
+        "Provisioning and managing cloud infrastructure "
+        "using infrastructure-as-code configurations"
+    ),
+
+    # AI and Machine Learning
+    "Machine Learning": (
+        "Training predictive machine learning models "
+        "using datasets, feature engineering and evaluation"
+    ),
+    "Deep Learning": (
+        "Building and training neural networks "
+        "for complex pattern recognition tasks"
+    ),
+    "NLP": (
+        "Processing and analyzing human language using "
+        "text classification, tokenization and language models"
+    ),
+    "Computer Vision": (
+        "Analyzing images and videos using image processing, "
+        "visual feature extraction and recognition models"
+    ),
+    "Generative AI": (
+        "Building AI applications that generate text, "
+        "images or other content using generative models"
+    ),
+    "Large Language Models": (
+        "Developing applications using large language models, "
+        "prompt engineering and language model inference"
+    ),
+    "TensorFlow": (
+        "Building and training machine learning and "
+        "deep learning models using TensorFlow"
+    ),
+    "PyTorch": (
+        "Developing and training neural networks "
+        "using PyTorch tensors and deep learning modules"
+    ),
+    "Pandas": (
+        "Cleaning, transforming and analyzing structured "
+        "datasets using Pandas DataFrames"
+    ),
+    "NumPy": (
+        "Performing numerical computing and array-based "
+        "mathematical operations using NumPy"
+    ),
+    "Scikit-learn": (
+        "Building machine learning pipelines, preprocessing "
+        "datasets and evaluating models using Scikit-learn"
+    ),
+    "OpenCV": (
+        "Processing images and videos using computer vision "
+        "operations, image transformations and feature detection"
+    ),
+        # Programming Languages
+    "Java": (
+        "Developing object-oriented applications using Java, "
+        "classes, inheritance, collections and exception handling"
+    ),
+    "Python": (
+        "Writing Python applications using functions, "
+        "data structures, modules and object-oriented programming"
+    ),
+    "C": (
+        "Developing programs using C, pointers, memory management "
+        "and structured programming"
+    ),
+    "C++": (
+        "Developing applications using C++, object-oriented "
+        "programming, STL and memory management"
+    ),
+    "C#": (
+        "Building applications using C sharp, .NET, "
+        "object-oriented programming and application frameworks"
+    ),
+    "JavaScript": (
+        "Developing interactive web applications using "
+        "JavaScript, DOM manipulation and asynchronous programming"
+    ),
+    "TypeScript": (
+        "Developing type-safe JavaScript applications using "
+        "static typing, interfaces and TypeScript features"
+    ),
+    "PHP": (
+        "Building dynamic server-side web applications "
+        "and backend functionality using PHP"
+    ),
+    "Go": (
+        "Developing concurrent backend services using Go, "
+        "goroutines, channels and Go programming"
+    ),
+    "Ruby": (
+        "Developing applications using Ruby, object-oriented "
+        "programming and Ruby application frameworks"
+    ),
+    "Kotlin": (
+        "Developing applications using Kotlin, "
+        "object-oriented programming and Kotlin language features"
+    ),
+    "Swift": (
+        "Developing iOS applications using Swift, "
+        "Apple frameworks and mobile application programming"
+    ),
+
+    # Cloud
+    "Google Cloud": (
+        "Deploying and managing cloud applications using "
+        "Google Cloud Platform infrastructure and services"
+    ),
+
+    # Databases
+    "Oracle Database": (
+        "Managing enterprise relational databases, "
+        "writing SQL queries and administering Oracle Database"
+    ),
+
+    # DevOps
+    "GitLab": (
+        "Managing source code and automating software "
+        "development workflows using GitLab repositories and CI/CD"
+    ),
+}
+
+
+def has_skill_specific_evidence(skill: str, evidence: str) -> bool:
+    """
+    Reject evidence that is too generic to support
+    a specific technology skill.
+    """
+    evidence_lower = evidence.lower()
+
+    generic_evidence = {
+        "AWS": [
+            "cloud platforms",
+            "deployment ready",
+            "easy deployment",
+        ],
+        "FastAPI": [
+            "node.js",
+            "express",
+        ],
+        "Django": [
+            "node.js",
+            "express",
+        ],
+        "Flask": [
+            "node.js",
+            "express",
+        ],
+        "Spring Boot": [
+            "node.js",
+            "express",
+        ],
+        "MySQL": [
+            "database management systems",
+            "database management",
+        ],
+        "PostgreSQL": [
+            "database management systems",
+            "database management",
+        ],
+    }
+
+    rejected_phrases = generic_evidence.get(skill, [])
+
+    return not any(
+        phrase in evidence_lower
+        for phrase in rejected_phrases
+    )
+
+semantic_matcher = LocalSemanticMatcher()
 
 # Canonical skill names and their commonly used variations
+
 SKILL_ALIASES = {
+    # Programming Languages
     "Java": ["java"],
     "Python": ["python"],
+    "C": ["c language"],
     "C++": ["c++", "cpp"],
+    "C#": ["c#", "c sharp"],
     "JavaScript": ["javascript"],
     "TypeScript": ["typescript", "ts"],
-    "React": ["react", "react.js", "reactjs"],
-    "Node.js": ["node.js", "nodejs"],
-    "Express.js": ["express", "express.js"],
-    "FastAPI": ["fastapi"],
-    "Django": ["django"],
-    "Spring Boot": ["spring boot"],
-    "HTML": ["html"],
-    "CSS": ["css"],
+    "PHP": ["php"],
+    "Go": ["golang"],
+    "Ruby": ["ruby"],
+    "Kotlin": ["kotlin"],
+    "Swift": ["swift"],
+
+    # Frontend Development
+    "React": ["react", "react.js", "reactjs", "react js"],
+    "Angular": ["angular", "angularjs"],
+    "Vue.js": ["vue", "vue.js", "vuejs"],
+    "HTML": ["html", "html5"],
+    "CSS": ["css", "css3"],
     "Tailwind CSS": ["tailwind", "tailwind css"],
-    "SQL": ["sql"],
-    "PostgreSQL": ["postgresql", "postgres"],
+    "Bootstrap": ["bootstrap"],
+    "Next.js": ["next.js", "nextjs"],
+
+    # Backend Development
+    "Node.js": ["node.js", "nodejs", "node js"],
+    "Express.js": ["express", "express.js", "expressjs"],
+    "FastAPI": ["fastapi", "fast api"],
+    "Django": ["django"],
+    "Flask": ["flask"],
+    "Spring Boot": ["spring boot", "springboot"],
+    "REST API": [
+        "rest api",
+        "rest apis",
+        "restful api",
+        "restful apis",
+        "restful services"
+    ],
+    "GraphQL": ["graphql"],
+    "Microservices": ["microservices", "micro services"],
+
+    # Databases
+    "SQL": ["sql", "structured query language"],
+    "PostgreSQL": ["postgresql", "postgres", "postgres db"],
     "MySQL": ["mysql"],
     "MongoDB": ["mongodb", "mongo db"],
     "Redis": ["redis"],
-    "REST API": ["rest api", "restful api"],
-    "GraphQL": ["graphql"],
-    "Git": ["git"],
+    "SQLite": ["sqlite"],
+    "Oracle Database": ["oracle database", "oracle db"],
+
+    # DevOps and Cloud
+    "Git": ["git", "version control with git"],
     "GitHub": ["github"],
-    "Docker": ["docker"],
+    "GitLab": ["gitlab"],
+    "Docker": ["docker", "containerization with docker"],
     "Kubernetes": ["kubernetes", "k8s"],
     "AWS": ["aws", "amazon web services"],
     "Azure": ["azure", "microsoft azure"],
     "Google Cloud": ["google cloud", "gcp"],
     "Linux": ["linux"],
-    "CI/CD": ["ci/cd", "continuous integration"],
+    "CI/CD": ["ci/cd", "continuous integration", "continuous deployment"],
+    "Jenkins": ["jenkins"],
+    "Terraform": ["terraform"],
+
+    # AI and Machine Learning
     "Machine Learning": ["machine learning", "ml"],
     "Deep Learning": ["deep learning", "dl"],
     "NLP": ["natural language processing", "nlp"],
+    "Computer Vision": ["computer vision"],
+    "Generative AI": ["generative ai", "gen ai"],
+    "Large Language Models": ["large language models", "llm", "llms"],
+    "TensorFlow": ["tensorflow"],
+    "PyTorch": ["pytorch"],
     "Pandas": ["pandas"],
     "NumPy": ["numpy"],
     "Scikit-learn": ["scikit-learn", "sklearn"],
+    "OpenCV": ["opencv"],
 }
 
 def extract_skills(text: str) -> list[str]:
@@ -67,6 +432,89 @@ def extract_skills(text: str) -> list[str]:
 
     return found_skills
 
+
+def find_semantic_skill_evidence(
+    resume_text: str,
+    missing_skills: list[str]
+) -> list[dict]:
+    """
+    Find resume sentences that are semantically related
+    to missing job skills.
+
+    Semantic evidence is informational only. It does not
+    automatically mark a skill as possessed.
+    """
+    if not resume_text or not missing_skills:
+        return []
+
+    import re
+
+    resume_sentences = [
+        sentence.strip()
+        for sentence in re.split(r"(?<=[.!?])\s+|\n+", resume_text)
+        if len(sentence.strip()) >= 15
+    ]
+
+    if not resume_sentences:
+        return []
+
+    generic_phrases = {
+        "technical skills",
+        "database management systems",
+        "programming languages",
+        "frontend development",
+        "backend development",
+        "tools",
+        "technical summary",
+        "achievements",
+        "key strengths",
+        "education",
+        "projects",
+    }
+
+    resume_sentences = [
+        sentence
+        for sentence in resume_sentences
+        if sentence.lower().strip(" :.-") not in generic_phrases
+    ]
+
+    results = []
+
+    for skill in missing_skills:
+        skill_context = SEMANTIC_SKILL_CONTEXT.get(
+            skill,
+            skill
+        )
+
+        similarities = semantic_matcher.calculate_similarities(
+            skill_context,
+            resume_sentences
+        )
+
+        if not similarities:
+            continue
+
+        best_index = max(
+            range(len(similarities)),
+            key=lambda index: similarities[index]
+        )
+
+        best_score = similarities[best_index]
+
+        best_evidence = resume_sentences[best_index]
+
+        if (
+            best_score >= SEMANTIC_SIMILARITY_THRESHOLD
+            and has_skill_specific_evidence(skill, best_evidence)
+        ):
+            results.append({
+                "required_skill": skill,
+                "evidence": best_evidence,
+                "similarity": best_score
+            })
+
+    return results
+
 def compare_skills(resume_text: str, job_description: str) -> dict:
     """
     Compare resume skills with job description skills.
@@ -76,6 +524,11 @@ def compare_skills(resume_text: str, job_description: str) -> dict:
 
     matched_skills = sorted(resume_skills & required_skills)
     missing_skills = sorted(required_skills - resume_skills)
+
+    semantic_evidence = find_semantic_skill_evidence(
+        resume_text,
+        sorted(missing_skills)
+    )
 
     total_required = len(required_skills)
 
@@ -91,6 +544,7 @@ def compare_skills(resume_text: str, job_description: str) -> dict:
         "required_skills": sorted(required_skills),
         "matched_skills": matched_skills,
         "missing_skills": missing_skills,
+        "semantic_evidence": semantic_evidence,
         "skill_match_score": skill_match_score
     }
 
@@ -242,34 +696,31 @@ def calculate_project_score(
         "internships"
     ]
 
+    lines = text.splitlines()
+
     project_start = -1
+    project_end = len(lines)
 
-    for header in project_headers:
-        pattern = r"(?m)^\s*" + re.escape(header) + r"\s*:?\s*$"
+    for index, line in enumerate(lines):
+        normalized_heading = normalize_section_heading(line)
 
-        match = re.search(pattern, text)
-
-        if match and (
-            project_start == -1 or match.end() < project_start
-        ):
-            project_start = match.end()
+        if normalized_heading in project_headers:
+            project_start = index + 1
+            break
 
     if project_start == -1:
         return 0.0
 
-    project_text = text[project_start:]
+    for index in range(project_start, len(lines)):
+        normalized_heading = normalize_section_heading(lines[index])
 
-    section_end = len(project_text)
+        if normalized_heading in other_section_headers:
+            project_end = index
+            break
 
-    for header in other_section_headers:
-        pattern = r"(?m)^\s*" + re.escape(header) + r"\s*:?\s*$"
-
-        match = re.search(pattern, project_text)
-
-        if match and match.start() < section_end:
-            section_end = match.start()
-
-    project_text = project_text[:section_end].strip()
+    project_text = "\n".join(
+        lines[project_start:project_end]
+    ).strip()
 
     if not project_text:
         return 0.0
@@ -329,7 +780,9 @@ def calculate_education_score(
     education_start = -1
 
     for index, line in enumerate(lines):
-        if line.strip().rstrip(":") in education_headers:
+        normalized_heading = normalize_section_heading(line)
+
+        if normalized_heading in education_headers:
             education_start = index + 1
             break
 
@@ -339,7 +792,9 @@ def calculate_education_score(
     education_lines = []
 
     for line in lines[education_start:]:
-        if line.strip().rstrip(":") in other_headers:
+        normalized_heading = normalize_section_heading(line)
+
+        if normalized_heading in other_headers:
             break
 
         education_lines.append(line)
@@ -525,7 +980,8 @@ def calculate_ats_score(
         "matched_skills": [],
         "missing_skills": [],
         "resume_skills": [],
-        "required_skills": []
+        "required_skills": [],
+        "semantic_evidence": []
     }
 
     # 1. Skills score (max 40)
@@ -583,7 +1039,8 @@ def calculate_ats_score(
         "matched_skills": skill_result["matched_skills"],
         "missing_skills": skill_result["missing_skills"],
         "resume_skills": skill_result["resume_skills"],
-        "required_skills": skill_result["required_skills"]
+        "required_skills": skill_result["required_skills"],
+        "semantic_evidence": skill_result["semantic_evidence"]
     }
 
 def generate_suggestions(

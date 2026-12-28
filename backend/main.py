@@ -351,7 +351,8 @@ def create_analysis(
         matched_skills=result["matched_skills"],
         missing_skills=result["missing_skills"],
         suggestions=suggestions,
-        score_breakdown=result["score_breakdown"]
+        score_breakdown=result["score_breakdown"],
+        semantic_evidence=result["semantic_evidence"]
     )
 
     try:
@@ -377,6 +378,7 @@ def create_analysis(
         "required_skills": result["required_skills"],
         "matched_skills": result["matched_skills"],
         "missing_skills": result["missing_skills"],
+        "semantic_evidence": result["semantic_evidence"],
         "suggestions": suggestions,
     }
 
@@ -408,6 +410,7 @@ def get_analysis(
         "score_breakdown": analysis.score_breakdown,
         "matched_skills": analysis.matched_skills,
         "missing_skills": analysis.missing_skills,
+        "semantic_evidence": analysis.semantic_evidence,
         "suggestions": analysis.suggestions,
         "created_at": analysis.created_at
     }

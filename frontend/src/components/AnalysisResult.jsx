@@ -42,6 +42,32 @@ function AnalysisResult({ result }) {
                 )}
             </div>
 
+            <div className="semantic-evidence-section">
+                <h3>Semantic Evidence</h3>
+                <p>
+                    Relevant resume statements identified through semantic similarity.
+                    These are supporting evidence, not confirmed skills.
+                </p>
+
+                {result.semantic_evidence?.length > 0 ? (
+                    <div className="evidence-list">
+                        {result.semantic_evidence.map((item, index) => (
+                            <div className="evidence-card" key={`${item.required_skill}-${index}`}>
+                                <h4>{item.required_skill}</h4>
+
+                                <p>{item.evidence}</p>
+
+                                <span>
+                                    Similarity: {(item.similarity * 100).toFixed(2)}%
+                                </span>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <p>No relevant semantic evidence found.</p>
+            )}
+        </div>
+
             <div className="suggestions-section">
                 <h3>Improvement Suggestions</h3>
                 {result.suggestions.map((suggestion, index) => (

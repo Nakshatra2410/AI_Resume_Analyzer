@@ -80,6 +80,12 @@ class Analysis(Base):
         nullable=False,
         server_default=text("'{}'::jsonb")
     )
+
+    semantic_evidence: Mapped[list] = mapped_column(
+        JSONB,
+        nullable=False,
+        server_default=text("'[]'::jsonb")
+    )
     
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP, 

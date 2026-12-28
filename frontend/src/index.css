@@ -146,3 +146,54 @@ a {
   border-color: #ef4444;
   color: #fca5a5;
 }
+
+/* Semantic Evidence */
+
+.semantic-evidence-section {
+  margin-top: 24px;
+}
+
+.semantic-evidence-section h3 {
+  color: #22c55e;
+  margin-bottom: 10px;
+}
+
+.semantic-evidence-section > p {
+  color: #94a3a0;
+  line-height: 1.6;
+}
+
+.evidence-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.evidence-card {
+  background: #151e19;
+  border: 1px solid #26332d;
+  border-left: 3px solid #22c55e;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.evidence-card h4 {
+  color: #86efac;
+  margin: 0 0 10px;
+}
+
+.evidence-card p {
+  color: #f1f5f9;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.evidence-card span {
+  display: inline-block;
+  background: rgba(34, 197, 94, 0.12);
+  color: #86efac;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
