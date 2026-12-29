@@ -9,8 +9,23 @@ function AnalysisResult({ result }) {
 
             <div className="score-card">
                 <h3>ATS Score</h3>
+
                 <p className="ats-score">
-                    {result.ats_score}/100
+                    {Number(result.ats_score).toFixed(2)}
+                    <span>/100</span>
+                </p>
+
+                <div className="score-progress-track">
+                    <div
+                        className="score-progress-fill"
+                        style={{
+                            width: `${Math.min(100, Math.max(0, Number(result.ats_score) || 0))}%`
+                        }}
+                    />
+                </div>
+
+                <p className="score-description">
+                    Overall resume match score based on the provided job description.
                 </p>
             </div>
 
@@ -70,10 +85,23 @@ function AnalysisResult({ result }) {
 
             <div className="suggestions-section">
                 <h3>Improvement Suggestions</h3>
-                {result.suggestions.map((suggestion, index) => (
-                    <p key={index}>{suggestion}</p>
-                ))}
-            </div>
+
+                {result.suggestions?.length > 0 ? (
+                    <div className="suggestions-list">
+                        {result.suggestions.map((suggestion, index) => (
+                            <div className="suggestion-card" key={index}>
+                                <span className="suggestion-number">
+                                    {index + 1}
+                                </span>
+
+                                <p>{suggestion}</p>
+                            </div>
+                        ))}
+                </div>
+            ) : (
+        <p>No improvement suggestions available.</p>
+    )}
+</div>
 
             <div className="breakdown-section">
                 <h3>Score Breakdown</h3>

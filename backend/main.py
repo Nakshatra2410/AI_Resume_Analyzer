@@ -443,6 +443,7 @@ def get_my_analyses(
                 "score_breakdown": analysis.score_breakdown,
                 "matched_skills": analysis.matched_skills,
                 "missing_skills": analysis.missing_skills,
+                "semantic_evidence": analysis.semantic_evidence,
                 "created_at": analysis.created_at
             }
             for analysis, filename in results

@@ -143,3 +143,47 @@ export async function createAnalysis(resumeId, jobDescription, token) {
 
     return data;
 }
+
+
+// Get all analyses saved by the current user
+export async function getMyAnalyses(token) {
+    const response = await fetch(
+        `${API_BASE_URL}/api/v1/analyses`,
+        {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.detail || 'Unable to fetch analysis history');
+    }
+
+    return data;
+}
+
+
+// Get one complete saved analysis by ID
+export async function getAnalysisById(analysisId, token) {
+    const response = await fetch(
+        `${API_BASE_URL}/api/v1/analyses/${analysisId}`,
+        {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.detail || 'Unable to fetch analysis details');
+    }
+
+    return data;
+}

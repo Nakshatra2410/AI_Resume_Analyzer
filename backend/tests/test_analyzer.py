@@ -598,7 +598,8 @@ def test_semantic_evidence_detects_multiple_skill_categories():
         "Built container images and deployed applications in "
         "isolated containers. "
         "Created reusable UI components with props and state. "
-        "Designed relational tables and wrote complex SQL joins. "
+        "Designed and queried relational databases using PostgreSQL, "
+        "including tables, joins and structured data. "
         "Trained predictive models using datasets and feature engineering."
     )
 
@@ -702,4 +703,12 @@ def test_rest_api_allows_relevant_evidence():
     assert has_skill_specific_evidence(
         "REST API",
         "Designed RESTful APIs using HTTP endpoints."
+    )
+
+def test_postgresql_rejects_generic_database_evidence():
+    from analyzer import has_skill_specific_evidence
+
+    assert not has_skill_specific_evidence(
+        "PostgreSQL",
+        "Coursework included Database Management Systems."
     )

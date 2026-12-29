@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import './App.css'
 import Auth from "./components/Auth";
 import { getCurrentUser } from "./services/api";
@@ -6,12 +6,15 @@ import ResumeUpload from "./components/ResumeUpload";
 import ResumeHistory from "./components/ResumeHistory";
 import AnalysisForm from "./components/AnalysisForm";
 import AnalysisResult from "./components/AnalysisResult";
+import AnalysisHistory from "./components/AnalysisHistory";
 
 function App() {
     const [user, setUser] = useState(null)
     const [checkingSession, setCheckingSession] = useState(true)
     const [refreshTrigger, setRefreshTrigger] = useState(0)
     const [analysisResult, setAnalysisResult] = useState(null)
+    const analysisResultRef = useRef(null)
+    const [analysisRefreshTrigger, setAnalysisRefreshTrigger] = useState(0)
 
     //Restore existing login session
     useEffect(() => {
@@ -52,6 +55,20 @@ function App() {
     function handleUploadSuccess() {
         setRefreshTrigger((previous) => previous + 1)
     }
+
+    function handleAnalysisComplete(result) {
+        setAnalysisResult(result)
+        setAnalysisRefreshTrigger((previous) => previous + 1)
+    }
+
+    useEffect(() => {
+        if (analysisResult) {
+            analysisResultRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+        }
+    }, [analysisResult]);
 
     //Show loading screen while checking session
     if(checkingSession) {
@@ -101,9 +118,24 @@ function App() {
                 </section>
 
                 <ResumeUpload token={token} onUploadSuccess={handleUploadSuccess} />
+
                 <ResumeHistory token={token} refreshTrigger={refreshTrigger} />
-                <AnalysisForm token={token} onAnalysisComplete={setAnalysisResult} />
-                <AnalysisResult result={analysisResult} />
+
+                <AnalysisForm
+                    token={token}
+                    refreshTrigger={refreshTrigger}
+                    onAnalysisComplete={handleAnalysisComplete}
+                />
+
+                <AnalysisHistory
+                    token={token}
+                    refreshTrigger={analysisRefreshTrigger}
+                    onViewAnalysis={setAnalysisResult}
+                />
+
+                <div ref={analysisResultRef}>
+                    <AnalysisResult result={analysisResult} />
+                </div>
             </main>
         </div>
     )

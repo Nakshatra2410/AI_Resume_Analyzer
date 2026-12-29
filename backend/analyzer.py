@@ -30,8 +30,9 @@ SEMANTIC_SKILL_CONTEXT = {
         "Express middleware and HTTP request routing"
     ),
     "FastAPI": (
-        "Building backend services with FastAPI, implementing "
-        "API endpoints, request handling and web application functionality"
+        "Building Python backend APIs using FastAPI routes, "
+        "Pydantic request validation, dependency injection, "
+        "and asynchronous endpoints."
     ),
     "Django": (
         "Developing Python web applications using Django, "
@@ -94,8 +95,10 @@ SEMANTIC_SKILL_CONTEXT = {
         "aggregation and relational data manipulation"
     ),
     "PostgreSQL": (
-        "Designing and querying relational databases using "
-        "PostgreSQL, including tables, joins and structured data"
+        "Using PostgreSQL relational database management system "
+        "to create databases and tables, define schemas, execute "
+        "SQL queries, manage transactions and connect applications "
+        "to PostgreSQL databases."
     ),
     "MySQL": (
         "Managing relational databases, designing tables "
@@ -211,8 +214,8 @@ SEMANTIC_SKILL_CONTEXT = {
         "classes, inheritance, collections and exception handling"
     ),
     "Python": (
-        "Writing Python applications using functions, "
-        "data structures, modules and object-oriented programming"
+        "Writing Python scripts and applications using Python syntax, "
+        "functions, modules, libraries, and data structures."
     ),
     "C": (
         "Developing programs using C, pointers, memory management "
@@ -449,10 +452,39 @@ def find_semantic_skill_evidence(
 
     import re
 
+    raw_lines = [
+        line.strip()
+        for line in resume_text.splitlines()
+        if line.strip()
+    ]
+
+    resume_sentences = []
+
+    for line in raw_lines:
+        parts = [
+            sentence.strip()
+            for sentence in re.split(r"(?<=[.!?])\s+", line)
+            if len(sentence.strip()) >= 15
+        ]
+
+        resume_sentences.extend(parts)
+
+    for index in range(len(raw_lines)):
+        for window_size in (2, 3):
+            end_index = index + window_size
+
+            if end_index <= len(raw_lines):
+                combined = " ".join(
+                    raw_lines[index:end_index]
+                ).strip()
+
+                if len(combined) >= 15:
+                    resume_sentences.append(combined)
+
     resume_sentences = [
-        sentence.strip()
-        for sentence in re.split(r"(?<=[.!?])\s+|\n+", resume_text)
-        if len(sentence.strip()) >= 15
+        sentence
+        for sentence in resume_sentences
+        if len(sentence) >= 15
     ]
 
     if not resume_sentences:
@@ -486,9 +518,18 @@ def find_semantic_skill_evidence(
             skill
         )
 
+        eligible_sentences = [
+            sentence
+            for sentence in resume_sentences
+            if has_skill_specific_evidence(skill, sentence)
+        ]
+
+        if not eligible_sentences:
+            continue
+
         similarities = semantic_matcher.calculate_similarities(
             skill_context,
-            resume_sentences
+            eligible_sentences
         )
 
         if not similarities:
@@ -501,12 +542,9 @@ def find_semantic_skill_evidence(
 
         best_score = similarities[best_index]
 
-        best_evidence = resume_sentences[best_index]
+        best_evidence = eligible_sentences[best_index]
 
-        if (
-            best_score >= SEMANTIC_SIMILARITY_THRESHOLD
-            and has_skill_specific_evidence(skill, best_evidence)
-        ):
+        if best_score >= SEMANTIC_SIMILARITY_THRESHOLD:
             results.append({
                 "required_skill": skill,
                 "evidence": best_evidence,
