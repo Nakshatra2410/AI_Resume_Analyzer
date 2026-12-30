@@ -68,12 +68,12 @@ function ResumeHistory({ token, refreshTrigger }) {
             )}
 
             {!loading && !error && resumes.length > 0 && (
-                <div className="reusume-list">
+                <div className="resume-list">
                     {resumes.map((resume) => (
                         <div className="resume-history-card" key={resume.resume_id}>
                             <div className="resume-file-icon">📄</div>
                             <div className="resume-info">
-                                <h3>{resume.file_name}</h3>
+                                <h3>{resume.filename}</h3>
                                 <p className="text-muted">
                                     Uploaded on {formatDate(resume.uploaded_at)}
                                 </p>

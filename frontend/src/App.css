@@ -811,3 +811,138 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
+
+.analysis-history-card > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.analysis-history-card h3 {
+    line-height: 1.5;
+}
+
+.analysis-history-card p {
+    line-height: 1.6;
+}
+
+/* Resume History */
+
+.history-section {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 35px 24px;
+}
+
+.history-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.history-heading h2 {
+    margin: 0 0 8px;
+    font-size: 26px;
+}
+
+.history-heading p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.resume-count {
+    padding: 8px 14px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.resume-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.resume-history-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.resume-history-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.resume-file-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+}
+
+.resume-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.resume-info h3 {
+    margin: 0 0 7px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.resume-info p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.resume-status {
+    padding: 6px 12px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.history-empty {
+    padding: 35px 20px;
+    text-align: center;
+    background: var(--bg-card);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+}
+
+.history-empty h3 {
+    margin: 12px 0 8px;
+}
+
+.history-empty p {
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .history-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .resume-history-card {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .resume-status {
+        margin-left: 44px;
+    }
+}

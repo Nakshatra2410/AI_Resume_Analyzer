@@ -1,4 +1,4 @@
-import { use, useState } from "react";
+import { useState } from "react";
 import { loginUser, getCurrentUser, registerUser } from "../services/api";
 
 function Auth({ onLogin }) {
@@ -13,6 +13,7 @@ function Auth({ onLogin }) {
 
     async function handleSubmit(event) {
         event.preventDefault()
+        if (loading) return
         setError('')
         setSuccess('')
         setLoading(true)
@@ -66,19 +67,19 @@ function Auth({ onLogin }) {
                     {!isLogin && (
                         <div className="form-group">
                             <label htmlFor="name">Full Name</label>
-                            <input id="name" className="form-input" type="text" placeholder="Enter your name" value={name} onChange={(e) => setName(e.target.value)} required />
+                            <input id="name" className="form-input" type="text" placeholder="Enter your name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
                         </div>
                     )}
 
                     <div className="form-group">
                         <label htmlFor="email">Email Address</label>
-                        <input id="email" className="form-input" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                        <input id="email" className="form-input" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                     </div>
 
                     <div className="form-group">
                         <label htmlFor="password">Password</label>
                         <div className="password-wrapper">
-                            <input id="password" className="form-input" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                            <input id="password" className="form-input" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={isLogin ? "current-password" : "new-password"} />
                             <button type="button" className="password-toggle" onClick={() => setShowPassword(!showPassword)}>
                                 {showPassword ? 'Hide' : 'Show'}
                             </button>
@@ -111,6 +112,9 @@ function Auth({ onLogin }) {
                         onClick={() => {
                             setIsLogin(!isLogin)
                             setError('')
+                            setSuccess('')
+                            setShowPassword(false)
+                            setPassword('')
                         }}>
                         {isLogin ? 'Sign Up' : 'Log In'}
                     </button>

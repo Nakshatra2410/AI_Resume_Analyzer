@@ -9,13 +9,14 @@ function ResumeUpload({ token, onUploadSuccess }) {
 
     const fileInputRef = useRef(null)
 
-    function handileFileChange(event) {
+    function handleFileChange(event) {
         const file = event.target.files[0]
 
         if(!file) return
 
         setError('')
         setSuccess('')
+        setSelectedFile(null)
 
         if(file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
             setError('Please select a PDF file.')
@@ -66,14 +67,22 @@ function ResumeUpload({ token, onUploadSuccess }) {
             setSelectedFile(null)
             fileInputRef.current.value = ''
         } catch(err) {
-            setError(err.message || 'Resume uplad failed.')
+            setError(err.message || 'Resume upload failed.')
         } finally {
             setUploading(false)
         }
     }
 
     function formatFileSize(bytes) {
-        return (bytes/(1024*1024)).toFixed(2)+' MB'
+        if (bytes < 1024) {
+            return `${bytes} bytes`;
+        }
+
+        if (bytes < 1024 * 1024) {
+            return `${(bytes / 1024).toFixed(1)} KB`;
+        }
+
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
     return (
@@ -83,7 +92,7 @@ function ResumeUpload({ token, onUploadSuccess }) {
                 <h2>Let's analyze your resume.</h2>
                 <p className="text-muted">
                     Upload your resume and take the first step
-                    towards your next oppurtunity.
+                    towards your next opportunity.
                 </p>
             </div>
 
@@ -93,12 +102,12 @@ function ResumeUpload({ token, onUploadSuccess }) {
                 <h3>Upload your resume</h3>
 
                 <p className="text-muted">
-                    Choose a PDF file from device.
+                    Choose a PDF file from your device.
                 </p>
 
-                <input ref={fileInputRef} type="file" accept=".pdf,apllication/pdf" onChange={handileFileChange} hidden id="resume-file" />
+                <input ref={fileInputRef} type="file" accept=".pdf,application/pdf" onChange={handleFileChange} hidden id="resume-file" />
 
-                <button className="btn-primary" onClick={() => fileInputRef.current.click()} disabled={uploading}>Choose PDF</button>
+                <button className="btn-primary" onClick={() => fileInputRef.current?.click()} disabled={uploading}>Choose PDF</button>
 
                 <p className="upload-note">
                     PDF only · Maximum size: 5 MB
@@ -132,7 +141,7 @@ function ResumeUpload({ token, onUploadSuccess }) {
                 )}
 
                 {selectedFile && (
-                    <button className="btn-primary upload-submit" type="button" onClick={handleUpload} disabled={uploading}>
+                    <button className="btn-primary upload-submit" type="button" onClick={handleUpload} disabled={uploading} aria-busy={uploading}>
                         {uploading ? 'Uploading...' : 'Upload Resume →'}
                     </button>
                 )}
