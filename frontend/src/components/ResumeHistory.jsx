@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react"
-import { getMyResumes } from "../services/api"
+import { getMyResumes, deleteResume } from "../services/api"
 
-function ResumeHistory({ token, refreshTrigger }) {
+function ResumeHistory({ token, refreshTrigger, onDeleteSuccess }) {
     const [resumes, setResumes] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [deletingId, setDeletingId] = useState(null)
+    const [deleteError, setDeleteError] = useState('')
 
     useEffect(() => {
         async function fetchResumes() {
@@ -23,6 +25,34 @@ function ResumeHistory({ token, refreshTrigger }) {
 
         fetchResumes()
     }, [token, refreshTrigger])
+
+    async function handleDeleteResume(resumeId, filename) {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete "${filename}"?\n\n` +
+            `This will also permanently delete all analyses associated with this resume.`
+        )
+
+        if (!confirmed) {
+            return
+        }
+
+        setDeletingId(resumeId)
+        setDeleteError('')
+
+        try {
+            await deleteResume(resumeId, token)
+
+            setResumes((previous) =>
+                previous.filter((resume) => resume.resume_id !== resumeId)
+            )
+
+            onDeleteSuccess()
+        } catch (err) {
+            setDeleteError(err.message || 'Unable to delete resume.')
+        } finally {
+            setDeletingId(null)
+        }
+    }
 
     function formatDate(dateString) {
         return new Date(dateString).toLocaleString('en-IN', {
@@ -57,6 +87,12 @@ function ResumeHistory({ token, refreshTrigger }) {
                 <p className="upload-error" role="alert">{error}</p>
             )}
 
+            {deleteError && (
+                <p className="upload-error" role="alert">
+                    {deleteError}
+                </p>
+            )}
+
             {!loading && !error && resumes.length === 0 && (
                 <div className="history-empty">
                     <div className="upload-icon">📂</div>
@@ -79,9 +115,24 @@ function ResumeHistory({ token, refreshTrigger }) {
                                 </p>
                             </div>
 
-                            <span className="resume-status">
-                                Uploaded
-                            </span>
+                            <div className="resume-actions">
+                                <span className="resume-status">
+                                    Uploaded
+                                </span>
+
+                                <button
+                                    className="btn-delete"
+                                    onClick={() => handleDeleteResume(
+                                        resume.resume_id,
+                                        resume.filename
+                                    )}
+                                    disabled={deletingId === resume.resume_id}
+                                >
+                                    {deletingId === resume.resume_id
+                                        ? 'Deleting...'
+                                        : 'Delete'}
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>

@@ -946,3 +946,140 @@
         margin-left: 44px;
     }
 }
+
+/* Resume Delete Actions */
+
+.resume-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-delete {
+    background: transparent;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-delete:hover:not(:disabled) {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-delete:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Analysis Comparison */
+
+.comparison-selection-count {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.analysis-select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-primary);
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+.analysis-select input {
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.btn-compare {
+    background: var(--accent);
+    color: #052e16;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    margin-bottom: 20px;
+}
+
+.btn-compare:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.btn-compare:hover:not(:disabled) {
+    opacity: 0.85;
+}
+
+/* Analysis Comparison Results */
+
+.comparison-results {
+    margin: 24px 0;
+    padding: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.comparison-results h2 {
+    margin-bottom: 20px;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.comparison-card {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    min-width: 0;
+}
+
+.comparison-card h3 {
+    overflow-wrap: anywhere;
+}
+
+.comparison-card h4 {
+    margin: 18px 0 8px;
+    color: var(--accent);
+}
+
+.comparison-card ul {
+    padding-left: 20px;
+}
+
+.comparison-card li {
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+@media (max-width: 700px) {
+    .comparison-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.score-difference {
+    margin: 0 0 20px;
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+.score-difference strong {
+    color: var(--accent);
+    font-weight: 700;
+}

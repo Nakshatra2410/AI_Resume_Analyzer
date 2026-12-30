@@ -187,3 +187,24 @@ export async function getAnalysisById(analysisId, token) {
 
     return data;
 }
+
+// Delete a resume uploaded by the current user
+export async function deleteResume(resumeId, token) {
+    const response = await fetch(
+        `${API_BASE_URL}/api/v1/resumes/${resumeId}`,
+        {
+            method: 'DELETE',
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.detail || 'Unable to delete resume');
+    }
+
+    return data;
+}

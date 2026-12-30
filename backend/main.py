@@ -329,6 +329,18 @@ def create_analysis(
             detail="Resume not found"
         )
 
+    # Check whether this resume was already analyzed
+    existing_analysis = db.query(Analysis).filter(
+        Analysis.resume_id == resume.id,
+        Analysis.job_description == analysis_data.job_description
+    ).first()
+
+    if existing_analysis:
+        raise HTTPException(
+            status_code=409,
+            detail="This resume has already been scanned for this job description."
+        )
+
     # 2. Compare resume skills with job requirements
     result = calculate_ats_score(
         resume.extracted_text,
@@ -448,4 +460,55 @@ def get_my_analyses(
             }
             for analysis, filename in results
         ]
+    }
+
+@app.delete("/api/v1/resumes/{resume_id}")
+def delete_resume(
+    resume_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    resume = db.query(Resume).filter(
+        Resume.id == resume_id,
+        Resume.user_id == current_user.id
+    ).first()
+
+    if not resume:
+        raise HTTPException(
+            status_code=404,
+            detail="Resume not found"
+        )
+
+    # Get the uploaded file path
+    file_path = Path(resume.file_path)
+
+    try:
+        # Delete the resume record from the database.
+        # Associated analyses are deleted through ON DELETE CASCADE.
+        db.delete(resume)
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Could not delete resume"
+        )
+
+    # Remove the physical PDF file after successful database deletion.
+    try:
+        upload_directory = UPLOAD_DIR.resolve()
+        resolved_file_path = file_path.resolve()
+
+        if resolved_file_path.is_relative_to(upload_directory):
+            resolved_file_path.unlink(missing_ok=True)
+
+    except OSError:
+        # The database record is already deleted.
+        # A leftover file can be cleaned up separately.
+        pass
+
+    return {
+        "message": "Resume deleted successfully",
+        "resume_id": resume_id
     }

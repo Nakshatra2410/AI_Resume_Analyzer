@@ -56,6 +56,12 @@ function App() {
         setRefreshTrigger((previous) => previous + 1)
     }
 
+    function handleResumeDeleteSuccess() {
+        setRefreshTrigger((previous) => previous + 1)
+        setAnalysisRefreshTrigger((previous) => previous + 1)
+        setAnalysisResult(null)
+    }
+
     function handleAnalysisComplete(result) {
         setAnalysisResult(result)
         setAnalysisRefreshTrigger((previous) => previous + 1)
@@ -119,7 +125,7 @@ function App() {
 
                 <ResumeUpload token={token} onUploadSuccess={handleUploadSuccess} />
 
-                <ResumeHistory token={token} refreshTrigger={refreshTrigger} />
+                <ResumeHistory token={token} refreshTrigger={refreshTrigger} onDeleteSuccess={handleResumeDeleteSuccess} />
 
                 <AnalysisForm
                     token={token}

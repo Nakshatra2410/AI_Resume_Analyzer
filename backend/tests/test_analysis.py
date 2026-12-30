@@ -621,3 +621,103 @@ def test_user_cannot_access_another_users_analysis(
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Analysis not found"
+
+def test_prevent_duplicate_analysis(
+    client, monkeypatch, tmp_path
+):
+    monkeypatch.setattr("main.UPLOAD_DIR", tmp_path)
+
+    # Register user
+    client.post(
+        "/api/v1/users/register",
+        json={
+            "name": "Duplicate Test User",
+            "email": "duplicate@example.com",
+            "password": "StrongPassword@123"
+        }
+    )
+
+    # Login
+    login_response = client.post(
+        "/api/v1/users/login",
+        json={
+            "email": "duplicate@example.com",
+            "password": "StrongPassword@123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Create sample resume
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_text(
+        (50, 50),
+        "Software Developer\nSkills: Java, Python, SQL"
+    )
+    pdf_content = document.tobytes()
+    document.close()
+
+    # Upload resume
+    upload_response = client.post(
+        "/api/v1/resumes",
+        headers=headers,
+        files={
+            "file": (
+                "duplicate_resume.pdf",
+                pdf_content,
+                "application/pdf"
+            )
+        }
+    )
+
+    assert upload_response.status_code == 201
+    resume_id = upload_response.json()["resume_id"]
+
+    job_description = (
+        "Looking for a Software Developer with "
+        "Java, Python, SQL and React skills."
+    )
+
+    # First analysis should succeed
+    first_response = client.post(
+        "/api/v1/analyses",
+        headers=headers,
+        json={
+            "resume_id": resume_id,
+            "job_description": job_description
+        }
+    )
+
+    assert first_response.status_code == 201
+
+    # Repeating the same analysis should be rejected
+    duplicate_response = client.post(
+        "/api/v1/analyses",
+        headers=headers,
+        json={
+            "resume_id": resume_id,
+            "job_description": job_description
+        }
+    )
+
+    assert duplicate_response.status_code == 409
+    assert duplicate_response.json()["detail"] == (
+        "This resume has already been scanned for this job description."
+    )
+
+    # A different job description should be allowed
+    different_response = client.post(
+        "/api/v1/analyses",
+        headers=headers,
+        json={
+            "resume_id": resume_id,
+            "job_description": (
+                "Looking for a backend developer with "
+                "FastAPI, PostgreSQL and Docker skills."
+            )
+        }
+    )
+
+    assert different_response.status_code == 201

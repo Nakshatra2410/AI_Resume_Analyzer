@@ -473,3 +473,72 @@ def test_users_cannot_access_each_others_resumes(
 
     assert data["total_resumes"] == 0
     assert data["resumes"] == []
+
+def test_delete_resume_success(client, monkeypatch, tmp_path):
+    monkeypatch.setattr("main.UPLOAD_DIR", tmp_path)
+
+    # Register user
+    client.post(
+        "/api/v1/users/register",
+        json={
+            "name": "Delete Test User",
+            "email": "delete@example.com",
+            "password": "StrongPassword@123"
+        }
+    )
+
+    # Login
+    login_response = client.post(
+        "/api/v1/users/login",
+        json={
+            "email": "delete@example.com",
+            "password": "StrongPassword@123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Generate a sample PDF
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_text((50, 50), "Resume to be deleted")
+
+    pdf_content = document.tobytes()
+    document.close()
+
+    # Upload resume
+    upload_response = client.post(
+        "/api/v1/resumes",
+        headers=headers,
+        files={
+            "file": (
+                "delete_resume.pdf",
+                pdf_content,
+                "application/pdf"
+            )
+        }
+    )
+
+    assert upload_response.status_code == 201
+
+    resume_id = upload_response.json()["resume_id"]
+
+    # Delete resume
+    delete_response = client.delete(
+        f"/api/v1/resumes/{resume_id}",
+        headers=headers
+    )
+
+    assert delete_response.status_code == 200
+
+    # Verify resume history is empty
+    history_response = client.get(
+        "/api/v1/resumes",
+        headers=headers
+    )
+
+    assert history_response.json()["total_resumes"] == 0
+
+    # Verify uploaded PDF was removed
+    assert list(tmp_path.iterdir()) == []
